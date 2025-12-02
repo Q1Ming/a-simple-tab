@@ -1,0 +1,24 @@
+# 默认忽略规则
+node_modules/
+.git/
+.github/
+dist/
+build/
+.next/
+__pycache__/
+*.lock
+*.log
+*.bin
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.zip
+*.tar
+*.gz
+.DS_Store
+Thumbs.db
+CLAUDE.md
+.claude

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新标签页</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <!-- 背景容器 -->
+  <div id="background" class="background"></div>
+
+  <!-- 主要内容 -->
+  <div class="container">
+    <!-- 时间显示 -->
+    <div class="time" id="time"></div>
+    <div class="date" id="date"></div>
+
+    <!-- 搜索框 -->
+    <div class="search-container">
+      <div class="search-engine-selector" id="engineSelector" title="点击切换搜索引擎">
+        <div class="engine-icon active" data-engine="google">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21.5 12.2c0-.1 0-.2-.1-.3h-9.6v3.6h5.5c-.6 2.1-2.4 3-4.2 3-2.7 0-4.7-2.1-4.7-4.6s2.1-4.6 4.7-4.6c1.3 0 2.6.5 3.5 1.3L19 6.3c-1.7-1.6-3.8-2.4-6.1-2.4-5 0-9 3.8-9 9s4 9 9 9c5.1 0 8.6-3.6 8.6-8.8z" fill="#4285F4"/>
+            <path d="M11.9 7.1c1.3 0 2.5.4 3.4 1.3l2.6-2.6c-1.7-1.6-4-2.5-6.4-2.5-3.7 0-6.9 2.1-8.6 5.1l3.3 2.6c.8-2.4 3.1-3.9 5.7-3.9z" fill="#EA4335"/>
+            <path d="M3.3 11.6c-.1.4-.1.9-.1 1.4s0 1 .1 1.4l3.3-2.6v-3.4L3.3 11.6z" fill="#FBBC05"/>
+            <path d="M11.9 21.1c3.7 0 6.9-2.1 8.6-5.1l-3.3-2.6c-.8 2.4-3.1 3.9-5.7 3.9-1.7 0-3.3-.6-4.5-1.7l-3.3 2.6c1.7 2.9 4.9 4.9 8.2 4.9z" fill="#34A853"/>
+          </svg>
+        </div>
+        <div class="engine-icon" data-engine="bing">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#00809D"/>
+            <path d="M11.3 7.9c0-.4.3-.7.7-.7h3.3c1.8 0 3.2 1.5 3.2 3.3s-1.5 3.3-3.4 3.3h-2.4c-.4 0-.7-.3-.7-.7V7.9zm1.4 1.3v3.2h2c.9 0 1.6-.7 1.6-1.6s-.7-1.6-1.6-1.6h-2z" fill="white"/>
+            <path d="M8 17.4c-1.7 0-3.1-1.4-3.1-3.1s1.4-3.1 3.1-3.1c.6 0 1.2.2 1.7.5l-.5.9c-.3-.2-.7-.3-1.1-.3-.9 0-1.6.7-1.6 1.6s.7 1.6 1.6 1.6c.4 0 .8-.1 1.1-.3l.5.9c-.5.3-1.1.5-1.7.5z" fill="white"/>
+          </svg>
+        </div>
+        <div class="engine-icon" data-engine="baidu">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#2932E1"/>
+            <path d="M8.5 9.5c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm6.8 4.3c-.2-.3-.4-.4-.7-.4-.6 0-1.1.5-1.1 1.1 0 .3.1.5.4.7.5.4 1.2.6 1.8.6 1.7 0 3.1-1.2 3.1-2.7 0-1.5-1.2-2.8-2.7-2.8-.8 0-1.5.3-2 .9-.5-.6-1.2-.9-2-.9-1.5 0-2.7 1.3-2.7 2.8 0 1.5 1.4 2.7 3.1 2.7.6 0 1.3-.2 1.8-.6.2-.1.3-.4.3-.7 0-.6-.5-1.1-1.1-1.1z" fill="white"/>
+          </svg>
+        </div>
+        <div class="engine-icon" data-engine="duckduckgo">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#DE5833"/>
+            <path d="M9.3 10.7c.3.5.9.8 1.5.8s1.2-.3 1.5-.8c.3.5.9.8 1.5.8s1.2-.3 1.5-.8c.3.5.9.8 1.5.8s1.2-.3 1.5-.8c.3.5.9.8 1.5.8.8 0 1.5-.6 1.5-1.4 0-.8-.7-1.4-1.5-1.4-.6 0-1.2.3-1.5.8-.3-.5-.9-.8-1.5-.8s-1.2.3-1.5.8c-.3-.5-.9-.8-1.5-.8s-1.2.3-1.5.8c-.3-.5-.9-.8-1.5-.8-.8 0-1.5.6-1.5 1.4s.7 1.4 1.5 1.4c.6 0 1.2-.3 1.5-.8z" fill="white"/>
+            <circle cx="8.2" cy="10.7" r="1.5" fill="#DE5833"/>
+            <circle cx="12" cy="10.7" r="1.5" fill="#DE5833"/>
+            <circle cx="15.8" cy="10.7" r="1.5" fill="#DE5833"/>
+          </svg>
+        </div>
+      </div>
+      <form id="searchForm">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="输入搜索内容..."
+          autocomplete="off"
+        >
+        <button type="submit" title="搜索">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M20 20L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 控制按钮 -->
+  <div class="controls">
+    <button id="refreshWallpaper" title="刷新壁纸">
+      <span>🔄</span>
+    </button>
+    <button id="settingsBtn" title="设置">
+      <span>⚙️</span>
+    </button>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>设置</h2>
+        <button id="closeSettings" class="close-btn" title="关闭">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-container">
+          <section class="setting-group">
+            <h3>搜索引擎设置</h3>
+            <div class="setting-item">
+              <label for="defaultSearchEngine">
+                <span class="label-text">默认搜索引擎</span>
+                <span class="description">选择您偏好的搜索引擎</span>
+              </label>
+              <select id="defaultSearchEngine">
+                <option value="google">Google</option>
+                <option value="bing">Bing</option>
+                <option value="baidu">百度</option>
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="custom">自定义</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3>自定义搜索引擎</h3>
+            <div class="setting-item" style="flex-direction: column; align-items: flex-start;">
+              <label style="margin-bottom: 10px;">
+                <span class="label-text">添加搜索引擎</span>
+                <span class="description">自定义搜索引擎（名称,搜索URL，用%s代替搜索词）</span>
+              </label>
+              <textarea id="customSearchEngines" rows="4" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: monospace;" placeholder="名称1,https://example.com/search?q=%s&#10;名称2,https://search.com?q=%s"></textarea>
+              <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                提示：搜索URL中的 %s 将被替换为实际的搜索关键词
+              </div>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3>壁纸设置</h3>
+            <div class="setting-item">
+              <label for="cacheWallpapers">
+                <span class="label-text">缓存壁纸</span>
+                <span class="description">是否缓存壁纸（关闭后每次刷新都会重新获取）</span>
+              </label>
+              <input type="checkbox" id="cacheWallpapers" checked>
+            </div>
+
+            <div class="setting-item" id="cacheCountSetting">
+              <label for="wallpaperCacheCount">
+                <span class="label-text">缓存数量</span>
+                <span class="description">设置缓存的壁纸数量</span>
+              </label>
+              <select id="wallpaperCacheCount">
+                <option value="4">4 张</option>
+                <option value="8" selected>8 张</option>
+                <option value="12">12 张</option>
+                <option value="16">16 张</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label for="autoSwitch">
+                <span class="label-text">自动切换壁纸</span>
+                <span class="description">定期自动更换 Bing 每日壁纸</span>
+              </label>
+              <input type="checkbox" id="autoSwitch">
+            </div>
+
+            <div class="setting-item" id="intervalSetting" style="display: none;">
+              <label for="switchInterval">
+                <span class="label-text">自动切换间隔</span>
+                <span class="description">设置壁纸自动切换的时间间隔</span>
+              </label>
+              <select id="switchInterval">
+                <option value="5">5 分钟</option>
+                <option value="10">10 分钟</option>
+                <option value="15">15 分钟</option>
+                <option value="30" selected>30 分钟</option>
+                <option value="60">1 小时</option>
+                <option value="120">2 小时</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <button id="clearCache" class="secondary-button">
+                清除壁纸缓存
+              </button>
+              <span class="description">清除已缓存的壁纸数据，下次加载时将重新获取</span>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3>界面设置</h3>
+            <div class="setting-item">
+              <label for="positionOffset">
+                <span class="label-text">内容位置</span>
+                <span class="description">调整页面内容向上或向下移动（像素）</span>
+              </label>
+              <input type="range" id="positionOffset" min="-200" max="200" value="-80" style="width: 120px;">
+              <span id="positionOffsetValue" style="margin-left: 10px; font-weight: 500;">-80px</span>
+            </div>
+
+            <div class="setting-item">
+              <label for="searchBoxWidth">
+                <span class="label-text">搜索框宽度</span>
+                <span class="description">调整搜索框的宽度（像素）</span>
+              </label>
+              <input type="range" id="searchBoxWidth" min="400" max="800" value="600" style="width: 120px;">
+              <span id="searchBoxWidthValue" style="margin-left: 10px; font-weight: 500;">600px</span>
+            </div>
+
+            <div class="setting-item">
+              <label for="searchBoxRadius">
+                <span class="label-text">搜索框圆角</span>
+                <span class="description">调整搜索框的圆角大小（像素）</span>
+              </label>
+              <input type="range" id="searchBoxRadius" min="10" max="50" value="24" style="width: 120px;">
+              <span id="searchBoxRadiusValue" style="margin-left: 10px; font-weight: 500;">24px</span>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3>时间日期设置</h3>
+            <div class="setting-item">
+              <label for="showTime">
+                <span class="label-text">显示时间</span>
+                <span class="description">是否在新标签页显示时间</span>
+              </label>
+              <input type="checkbox" id="showTime" checked>
+            </div>
+
+            <div class="setting-item" id="showSecondsSetting">
+              <label for="showSeconds">
+                <span class="label-text">显示秒数</span>
+                <span class="description">时间是否显示秒（例如 14:30:25）</span>
+              </label>
+              <input type="checkbox" id="showSeconds">
+            </div>
+
+            <div class="setting-item">
+              <label for="showDate">
+                <span class="label-text">显示日期</span>
+                <span class="description">是否在新标签页显示日期</span>
+              </label>
+              <input type="checkbox" id="showDate" checked>
+            </div>
+
+            <div class="setting-item" id="dateFormatSetting">
+              <label for="dateFormat">
+                <span class="label-text">日期格式</span>
+                <span class="description">选择日期的显示格式</span>
+              </label>
+              <select id="dateFormat">
+                <option value="YYYY年MM月DD日 星期X">2025年01月15日 星期三</option>
+                <option value="YYYY-MM-DD ddd">2025-01-15 Wed</option>
+                <option value="MM/DD/YYYY ddd">01/15/2025 Wed</option>
+                <option value="DD/MM/YYYY dddd">15/01/2025 星期三</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3>快捷标签</h3>
+            <div class="setting-item" style="flex-direction: column; align-items: flex-start;">
+              <label style="margin-bottom: 10px;">
+                <span class="label-text">编辑快捷标签</span>
+                <span class="description">每行一个，格式：名称,URL（示例：GitHub,https://github.com）</span>
+              </label>
+              <textarea id="quickLinks" rows="6" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: monospace;" placeholder="GitHub,https://github.com
+B站,https://www.bilibili.com
+知乎,https://www.zhihu.com
+微博,https://weibo.com"></textarea>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3>关于</h3>
+            <div class="info-item">
+              <p><strong>极简搜索新标签页</strong></p>
+              <p>版本: 1.0.0</p>
+              <p>功能: 极简的新标签页，支持自定义搜索引擎和 Bing 每日壁纸</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="modal-footer">
+          <div class="button-group">
+            <button id="saveBtn" class="primary-button">保存设置</button>
+            <button id="cancelBtn" class="secondary-button">取消</button>
+            <span id="status" class="status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

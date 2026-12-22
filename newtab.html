@@ -121,27 +121,6 @@
           <section class="setting-group">
             <h3>壁纸设置</h3>
             <div class="setting-item">
-              <label for="cacheWallpapers">
-                <span class="label-text">缓存壁纸</span>
-                <span class="description">是否缓存壁纸（关闭后每次刷新都会重新获取）</span>
-              </label>
-              <input type="checkbox" id="cacheWallpapers" checked>
-            </div>
-
-            <div class="setting-item" id="cacheCountSetting">
-              <label for="wallpaperCacheCount">
-                <span class="label-text">缓存数量</span>
-                <span class="description">设置缓存的壁纸数量</span>
-              </label>
-              <select id="wallpaperCacheCount">
-                <option value="4">4 张</option>
-                <option value="8" selected>8 张</option>
-                <option value="12">12 张</option>
-                <option value="16">16 张</option>
-              </select>
-            </div>
-
-            <div class="setting-item">
               <label for="autoSwitch">
                 <span class="label-text">自动切换壁纸</span>
                 <span class="description">定期自动更换 Bing 每日壁纸</span>
@@ -162,13 +141,6 @@
                 <option value="60">1 小时</option>
                 <option value="120">2 小时</option>
               </select>
-            </div>
-
-            <div class="setting-item">
-              <button id="clearCache" class="secondary-button">
-                清除壁纸缓存
-              </button>
-              <span class="description">清除已缓存的壁纸数据，下次加载时将重新获取</span>
             </div>
           </section>
 
@@ -250,9 +222,9 @@
                 <span class="description">每行一个，格式：名称,URL（示例：GitHub,https://github.com）</span>
               </label>
               <textarea id="quickLinks" rows="6" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: monospace;" placeholder="GitHub,https://github.com
-B站,https://www.bilibili.com
-知乎,https://www.zhihu.com
-微博,https://weibo.com"></textarea>
+L站,https://linux.do/
+ChatGPT,https://chatgpt.com/
+Claude,https://claude.ai"></textarea>
             </div>
           </section>
 

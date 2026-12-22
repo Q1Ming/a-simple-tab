@@ -18,11 +18,15 @@ const BASE_SEARCH_ENGINES = {
   }
 };
 
+// Bing 壁纸接口（返回 302 重定向到随机壁纸图片）
+const WALLPAPER_API_URL = 'https://api.staticdn.net/bing';
+// 获取到与当前壁纸重复时的最大重试次数
+const WALLPAPER_MAX_RETRIES = 5;
+
 // 全局变量
 let SEARCH_ENGINES = { ...BASE_SEARCH_ENGINES };
-let currentWallpaperIndex = 0;
-let wallpaperImages = [];
 let autoSwitchInterval = null;
+let currentWallpaperUrl = null;
 
 // 监听来自设置页面的消息
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -299,7 +303,7 @@ function initSearch() {
 function initControls() {
   // 刷新壁纸按钮
   document.getElementById('refreshWallpaper').addEventListener('click', () => {
-    loadNewWallpaper();
+    loadWallpaper();
   });
 
   // 设置按钮 - 使用模态弹窗
@@ -372,31 +376,39 @@ function applyStyleSettings(settings) {
   }
 }
 
-// 加载壁纸
+// 请求接口获取一张随机壁纸（接口会 302 重定向到真实图片地址）
+async function requestWallpaperUrl() {
+  // 追加时间戳和随机数并禁用缓存，确保每次都是新的请求
+  const response = await fetch(`${WALLPAPER_API_URL}?t=${Date.now()}_${Math.random().toString(36).slice(2)}`, {
+    method: 'HEAD',
+    cache: 'no-store',
+    redirect: 'follow'
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  if (!response.url) {
+    throw new Error('未获取到壁纸地址');
+  }
+
+  return response.url;
+}
+
+// 加载壁纸（每次重新请求接口，不使用缓存，并尽量与上一张不重复）
 async function loadWallpaper() {
   try {
-    // 获取缓存设置
-    const cacheSettings = await chrome.storage.sync.get({
-      cacheWallpapers: true
-    });
+    for (let attempt = 0; attempt < WALLPAPER_MAX_RETRIES; attempt++) {
+      const imageUrl = await requestWallpaperUrl();
 
-    if (cacheSettings.cacheWallpapers) {
-      // 使用缓存
-      const savedWallpaper = await chrome.storage.local.get(['currentWallpaper', 'wallpaperImages']);
-
-      if (savedWallpaper.wallpaperImages && savedWallpaper.wallpaperImages.length > 0) {
-        // 使用缓存的图片
-        wallpaperImages = savedWallpaper.wallpaperImages;
-        currentWallpaperIndex = savedWallpaper.currentWallpaperIndex || 0;
-        setWallpaper(wallpaperImages[currentWallpaperIndex]);
-      } else {
-        // 获取新的壁纸列表
-        await fetchBingWallpapers();
+      // 与当前壁纸相同就重试；重试次数用尽后用最后一张，避免死循环
+      if (imageUrl !== currentWallpaperUrl || attempt === WALLPAPER_MAX_RETRIES - 1) {
+        currentWallpaperUrl = imageUrl;
+        setWallpaper(imageUrl);
+        console.log('壁纸设置成功:', imageUrl);
+        return;
       }
-    } else {
-      // 不使用缓存，直接获取
-      console.log('缓存已关闭，重新获取壁纸...');
-      await fetchBingWallpapers();
     }
   } catch (error) {
     console.error('加载壁纸失败:', error);
@@ -404,94 +416,17 @@ async function loadWallpaper() {
   }
 }
 
-// 从 Bing 获取壁纸列表
-async function fetchBingWallpapers() {
-  try {
-    // 获取缓存设置
-    const settings = await chrome.storage.sync.get({
-      wallpaperCacheCount: 8,
-      cacheWallpapers: true
-    });
-
-    console.log(`开始获取 Bing 壁纸，数量: ${settings.wallpaperCacheCount}...`);
-    const response = await fetch(`https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=${settings.wallpaperCacheCount}&mkt=zh-CN`);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    console.log('获取到壁纸数据:', data);
-
-    if (!data.images || data.images.length === 0) {
-      throw new Error('没有获取到壁纸数据');
-    }
-
-    wallpaperImages = data.images.map(img => ({
-      url: `https://www.bing.com${img.url}`,
-      title: img.title,
-      copyright: img.copyright
-    }));
-
-    console.log('处理后的壁纸列表:', wallpaperImages);
-
-    // 如果启用了缓存，则保存到本地缓存
-    if (settings.cacheWallpapers) {
-      await chrome.storage.local.set({
-        wallpaperImages: wallpaperImages,
-        currentWallpaperIndex: 0,
-        lastFetchTime: Date.now()
-      });
-    }
-
-    currentWallpaperIndex = 0;
-    setWallpaper(wallpaperImages[0]);
-    console.log('壁纸设置成功:', wallpaperImages[0].url);
-  } catch (error) {
-    console.error('获取 Bing 壁纸失败:', error);
-    setDefaultWallpaper();
-  }
-}
-
 // 设置壁纸
-function setWallpaper(image) {
+function setWallpaper(url) {
   const background = document.getElementById('background');
-  background.style.backgroundImage = `url('${image.url}')`;
-
-  // 保存当前壁纸
-  chrome.storage.local.set({
-    currentWallpaper: image,
-    currentWallpaperIndex: currentWallpaperIndex
-  });
-}
-
-// 加载新壁纸
-async function loadNewWallpaper() {
-  // 检查缓存设置
-  const cacheSettings = await chrome.storage.sync.get({
-    cacheWallpapers: true
-  });
-
-  if (!cacheSettings.cacheWallpapers) {
-    // 如果缓存已关闭，每次都重新获取新壁纸
-    await fetchBingWallpapers();
-  } else {
-    // 如果缓存开启，则循环使用已有的壁纸
-    if (wallpaperImages.length > 0) {
-      currentWallpaperIndex = (currentWallpaperIndex + 1) % wallpaperImages.length;
-      setWallpaper(wallpaperImages[currentWallpaperIndex]);
-    } else {
-      await fetchBingWallpapers();
-    }
-  }
+  background.style.backgroundImage = `url('${url}')`;
 }
 
 // 设置默认壁纸（当获取失败时使用）
 function setDefaultWallpaper() {
-  const defaultUrl = 'https://bing.com/az/hprichbg/rb/LimestoneShore_ZH-CN11752395422_1920x1080.jpg';
   const background = document.getElementById('background');
-  background.style.backgroundImage = `url('${defaultUrl}')`;
-  console.log('使用默认壁纸:', defaultUrl);
+  background.style.backgroundImage = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+  console.log('使用默认渐变背景');
 }
 
 // 开始自动切换
@@ -501,7 +436,7 @@ function startAutoSwitch(intervalMinutes) {
   }
 
   autoSwitchInterval = setInterval(() => {
-    loadNewWallpaper();
+    loadWallpaper();
   }, intervalMinutes * 60 * 1000);
 }
 
@@ -518,9 +453,9 @@ async function loadQuickLinks() {
   const result = await chrome.storage.sync.get({
     quickLinks: [
       { name: 'GitHub', url: 'https://github.com' },
-      { name: 'B站', url: 'https://www.bilibili.com' },
-      { name: '知乎', url: 'https://www.zhihu.com' },
-      { name: '微博', url: 'https://weibo.com' }
+      { name: 'L站', url: 'https://linux.do/' },
+      { name: 'ChatGPT', url: 'https://chatgpt.com/' },
+      { name: 'Claude', url: 'https://claude.ai' }
     ]
   });
 
@@ -750,9 +685,7 @@ async function loadSettingsToModal() {
       positionOffset: -80,
       searchBoxWidth: 600,
       searchBoxRadius: 24,
-      quickLinksText: "GitHub,https://github.com\nB站,https://www.bilibili.com\n知乎,https://www.zhihu.com\n微博,https://weibo.com",
-      cacheWallpapers: true,
-      wallpaperCacheCount: 8,
+      quickLinksText: "GitHub,https://github.com\nL站,https://linux.do/\nChatGPT,https://chatgpt.com/\nClaude,https://claude.ai",
       showTime: true,
       showSeconds: false,
       showDate: true,
@@ -770,10 +703,6 @@ async function loadSettingsToModal() {
     document.getElementById('searchBoxWidthValue').textContent = result.searchBoxWidth + 'px';
     document.getElementById('searchBoxRadius').value = result.searchBoxRadius;
     document.getElementById('searchBoxRadiusValue').textContent = result.searchBoxRadius + 'px';
-
-    // 加载壁纸缓存设置
-    document.getElementById('cacheWallpapers').checked = result.cacheWallpapers;
-    document.getElementById('wallpaperCacheCount').value = result.wallpaperCacheCount;
 
     // 加载时间日期设置
     document.getElementById('showTime').checked = result.showTime;
@@ -800,10 +729,6 @@ function updateDisplayControls() {
   const intervalSetting = document.getElementById('intervalSetting');
   intervalSetting.style.display = autoSwitch ? 'flex' : 'none';
 
-  const cacheWallpapers = document.getElementById('cacheWallpapers').checked;
-  const cacheCountSetting = document.getElementById('cacheCountSetting');
-  cacheCountSetting.style.display = cacheWallpapers ? 'flex' : 'none';
-
   const showTime = document.getElementById('showTime').checked;
   const showSecondsSetting = document.getElementById('showSecondsSetting');
   showSecondsSetting.style.display = showTime ? 'flex' : 'none';
@@ -820,11 +745,6 @@ function setupSettingsListeners() {
     updateDisplayControls();
   });
 
-  // 缓存壁纸
-  document.getElementById('cacheWallpapers').addEventListener('change', () => {
-    updateDisplayControls();
-  });
-
   // 显示时间
   document.getElementById('showTime').addEventListener('change', () => {
     updateDisplayControls();
@@ -837,9 +757,6 @@ function setupSettingsListeners() {
 
   // 范围滑块值更新
   setupRangeSliders();
-
-  // 清除缓存
-  document.getElementById('clearCache').addEventListener('click', clearCache);
 }
 
 // 设置范围滑块
@@ -906,8 +823,6 @@ async function saveSettingsFromModal() {
     searchBoxWidth: parseInt(document.getElementById('searchBoxWidth').value),
     searchBoxRadius: parseInt(document.getElementById('searchBoxRadius').value),
     quickLinks: quickLinksText,
-    cacheWallpapers: document.getElementById('cacheWallpapers').checked,
-    wallpaperCacheCount: parseInt(document.getElementById('wallpaperCacheCount').value),
     showTime: document.getElementById('showTime').checked,
     showSeconds: document.getElementById('showSeconds').checked,
     showDate: document.getElementById('showDate').checked,
@@ -972,17 +887,6 @@ async function saveSettingsFromModal() {
   } catch (error) {
     console.error('保存设置失败:', error);
     showStatusFromModal('保存失败', 'error');
-  }
-}
-
-// 清除壁纸缓存
-async function clearCache() {
-  try {
-    await chrome.storage.local.remove(['wallpaperImages', 'currentWallpaper', 'currentWallpaperIndex', 'lastFetchTime']);
-    showStatusFromModal('缓存已清除');
-  } catch (error) {
-    console.error('清除缓存失败:', error);
-    showStatusFromModal('清除失败', 'error');
   }
 }
 

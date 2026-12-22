@@ -78,7 +78,7 @@
 
 ## 🛠️ 技术实现
 
-- **Bing 壁纸 API**: 使用 `https://www.bing.com/HPImageArchive.aspx` 获取壁纸数据
+- **Bing 壁纸 API**: 使用 `https://api.staticdn.net/bing` 获取壁纸数据
 - **Chrome Storage API**: 保存用户设置和缓存壁纸数据
 - **响应式 CSS**: 使用 Flexbox 和现代 CSS 特性
 - **渐进增强**: 优雅降级处理 API 失败情况
@@ -86,7 +86,7 @@
 ## 📝 注意事项
 
 - 首次加载可能需要等待壁纸从 Bing 获取
-- 壁纸缓存每 8 张图片获取一次
+- 每次打开新标签页、点击刷新或自动切换时都会重新获取一张 Bing 壁纸，不使用缓存
 - 所有设置会同步到 Chrome 账户（如果使用同步功能）
 - 需要网络连接才能获取新壁纸
 
